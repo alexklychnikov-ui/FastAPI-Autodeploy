@@ -254,21 +254,39 @@ POST /api/v1/items
 
 ## 🔧 Настройка Docker Registry
 
-Для работы с приватным Docker реестром отредактируйте переменные в `Makefile`:
-
-```makefile
-REGISTRY_USERNAME ?= admin
-REGISTRY_PASSWORD ?= your_password_here
-REGISTRY_HOST ?= your-registry-host:port
-```
-
 **⚠️ Безопасность:**
 - Никогда не коммитьте реальные пароли в репозиторий
 - Используйте переменные окружения для чувствительных данных
-- Добавьте файлы с паролями в `.gitignore`
+- Файл `registry.env` добавлен в `.gitignore` и не будет закоммичен
 - Для продакшена используйте secrets management (Docker Secrets, Kubernetes Secrets и т.д.)
 
-**Рекомендуемый способ:**
+### Способ 1: Файл конфигурации (рекомендуется)
+
+1. Скопируйте пример файла:
+```bash
+copy registry.env.example registry.env
+```
+
+2. Отредактируйте `registry.env` и укажите свои данные:
+```env
+REGISTRY_USERNAME=admin
+REGISTRY_PASSWORD=your_secure_password
+REGISTRY_HOST=your-registry-host:443
+```
+
+3. Загрузите переменные перед использованием Make команд:
+```powershell
+# Windows PowerShell
+Get-Content registry.env | ForEach-Object {
+    if ($_ -match '^([^=]+)=(.*)$') {
+        Set-Item -Path "env:$($matches[1])" -Value $matches[2]
+    }
+}
+
+make docker-login
+```
+
+### Способ 2: Переменные окружения
 
 Установите переменные окружения перед запуском команд:
 
@@ -279,13 +297,6 @@ $env:REGISTRY_PASSWORD="your_secure_password"
 $env:REGISTRY_HOST="your-registry-host:443"
 
 make docker-login
-```
-
-Или создайте файл `.env.local` (добавьте в `.gitignore`):
-```env
-REGISTRY_USERNAME=admin
-REGISTRY_PASSWORD=your_secure_password
-REGISTRY_HOST=your-registry-host:443
 ```
 
 ### PowerShell скрипты для работы с реестром

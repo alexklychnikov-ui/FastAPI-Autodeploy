@@ -1,7 +1,12 @@
 # Переменные для Docker реестра
-REGISTRY_USERNAME ?= admin
-REGISTRY_PASSWORD ?= SecurePass123
-REGISTRY_HOST ?= 89.111.153.128:443
+# ВАЖНО: Не храните пароли в репозитории!
+# Установите переменные окружения перед использованием:
+# $env:REGISTRY_USERNAME="your_username"
+# $env:REGISTRY_PASSWORD="your_password"
+# $env:REGISTRY_HOST="your-registry-host:port"
+REGISTRY_USERNAME ?= 
+REGISTRY_PASSWORD ?= 
+REGISTRY_HOST ?=
 # Версия берётся из переменной окружения или env.txt (по умолчанию 1.0.1)
 # Для Windows используется PowerShell команда
 APP_VERSION ?= $(shell powershell -Command "$$env:APP_VERSION -or ((Get-Content env.txt -ErrorAction SilentlyContinue | Select-String 'APP_VERSION=(.+)').Matches.Groups[1].Value) -or '1.0.1'")
